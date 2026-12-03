@@ -2,7 +2,7 @@ apiVersion: catalog.swiss/v2
 kind: Variant
 model: kimi-k3
 id: sglang-tp8-b300-l3
-version: 1.1.3
+version: 1.1.4
 servedName: kimi-k3
 description: TP8 and DCP8 on eight B300 GPUs, single node, with FP8 KV cache, DSPARK speculative decoding, and Mooncake as the HiCache L3 backend.
 engine: sglang
