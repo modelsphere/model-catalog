@@ -1,0 +1,31 @@
+apiVersion: catalog.swiss/v2
+name: qwen4-35b-a3b-w4a8
+displayName: qwen4-35b-a3b
+description: qwen4-35b-a3b on 2 ASCEND-910B4-1 GPUs. Configs use ascend weights.
+family: qwen
+tags:
+  - chat
+  - moe
+  - reasoning
+  - tool-use
+defaultVariant: vllm-tp2-ascend-910b4-1-optimized
+origins:
+  - variant: vllm-tp2-ascend-910b4-1-baseline@1.0.0
+    tool: baseline-hub
+    by: link
+    url: http://172.28.4.5:30522/baseline-hub/270
+  - variant: vllm-tp2-ascend-910b4-1-optimized@1.0.0
+    tool: baseline-hub
+    by: link
+    url: http://172.28.4.5:30522/baseline-hub/273
+    from: vllm-tp2-ascend-910b4-1-baseline@1.0.0
+tuning:
+  - baseline: vllm-tp2-ascend-910b4-1-baseline@1.0.0
+    optimized: vllm-tp2-ascend-910b4-1-optimized@1.0.0
+    uplift: 25.7
+    workloads:
+      - name: BFCL — bfcl-v4-multi-turn-long-context-v1
+        uplift: 25.7
+    report: qwen4-35b-a3b-w4a8-ascend-910b4-1-report.html
+source:
+  hf: Eco-Tech/Qwen4-35B-A3B-w4a8

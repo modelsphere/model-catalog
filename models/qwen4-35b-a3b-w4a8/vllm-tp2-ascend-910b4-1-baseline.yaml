@@ -1,0 +1,93 @@
+# Serving configs measured, and where marked tuned, by LLM AutoTune.
+apiVersion: catalog.swiss/v2
+kind: Variant
+model: qwen4-35b-a3b-w4a8
+id: vllm-tp2-ascend-910b4-1-baseline
+version: 1.0.0
+servedName: qwen4-35b-a3b
+description: 'Baseline: TP2 on two ASCEND-910B4-1 GPUs, single node, ascend weights.'
+engine: vllm
+chart:
+  name: vllm
+  version: '>=0.9.12'
+image:
+  repository: quay.io/ascend/vllm-ascend
+  tag: qwen4-35b-a3b
+  digest: sha256:bd18973e7c9131dc6ce75437fb41178314becddecdcb71f313190c12d325ddd1
+requires:
+  gpus: 2
+  topology: single-node
+  vendor: ascend
+  gpuProduct:
+    - Ascend-910B4
+values:
+  env:
+    - name: PYTORCH_NPU_ALLOC_CONF
+      value: expandable_segments:True
+    - name: HCCL_BUFFSIZE
+      value: '1024'
+    - name: HCCL_OP_EXPANSION_MODE
+      value: AIV
+    - name: OMP_PROC_BIND
+      value: 'false'
+    - name: TASK_QUEUE_ENABLE
+      value: '1'
+    - name: OMP_NUM_THREADS
+      value: '1'
+    - name: OPENBLAS_NUM_THREADS
+      value: '1'
+    - name: VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS
+      value: '3000'
+  model:
+    mountPath: /models
+    hostPathType: Directory
+    contextLength: '1048576'
+  dnsPolicy: ClusterFirstWithHostNet
+  extraArgs:
+    - --quantization=ascend
+    - --enable-auto-tool-choice
+    - --tool-call-parser=qwen4
+    - --reasoning-parser=qwen4
+    - --data-parallel-size=1
+    - --tensor-parallel-size=2
+    - --enable-expert-parallel
+    - --max-num-seqs=32
+    - --max-num-batched-tokens=4096
+    - --trust-remote-code
+    - --gpu-memory-utilization=0.90
+    - '--speculative-config={"method": "mtp", "num_speculative_tokens": 3}'
+    - --enable-prefix-caching
+    - --engram-config={"cpu_offload":true,"dp_shared_memory":false}
+    - '--compilation-config={"cudagraph_mode": "FULL_DECODE_ONLY"}'
+    - '--additional-config={"enable_cpu_binding":true, "multistream_overlap_shared_expert": true, "enable_shared_expert_dp": true}'
+    - --enable-prompt-tokens-details
+  lifecycle:
+    shutdownTimeout: 0
+  resources:
+    limits:
+      cpu: '16'
+      memory: 128Gi
+    requests:
+      cpu: '16'
+      memory: 128Gi
+  hangWatcher:
+    enabled: false
+  hostNetwork: true
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    failureThreshold: 360
+    initialDelaySeconds: 60
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    failureThreshold: 3
+  securityContext:
+    privileged: true
+  promptTokensDetails: true
+  progressDeadlineSeconds: 7200
+  terminationGracePeriodSeconds: 1200
