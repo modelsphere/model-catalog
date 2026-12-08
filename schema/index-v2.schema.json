@@ -132,6 +132,19 @@
               },
               "from": {
                 "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["platform", "run"],
+                "properties": {
+                  "platform": {
+                    "type": "string"
+                  },
+                  "run": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }

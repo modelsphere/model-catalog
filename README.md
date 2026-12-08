@@ -125,7 +125,9 @@ percent it fell.
 
 **Where a variant came from** goes in `origins`, one entry per variant version: written by hand (`manual`), submitted
 through Baseline Hub (`baseline-hub`), or found by an AutoTune campaign (`autotune`). Only `variant` and `tool` are
-required; `policy` is for `autotune` only. A variant without an entry is not recorded.
+required; `policy` is for `autotune` only. A variant without an entry is not recorded. `source` names the measurement
+behind a version, for tools to trace it back: the platform that measured it and its run there. A version nothing
+measured has none.
 
 ```yaml
 origins:
@@ -135,6 +137,9 @@ origins:
     url: https://autotune.example.com/campaigns/90
     policy: llm-agent@1.7                       # the search policy that found it
     from: sglang-tp8-h100-baseline@1.0.0        # the variant it was made from
+    source:                                     # the measurement behind it
+      platform: https://autotune.example.com
+      run: "1902"                               # read at <platform>/api/runs/1902
   - variant: sglang-tp8-h100-baseline@1.0.0
     tool: manual
 ```

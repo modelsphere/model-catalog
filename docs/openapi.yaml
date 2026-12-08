@@ -1175,6 +1175,17 @@ components:
         from:
           description: "The variant version it was made from, `<id>@<version>`."
           type: string
+        source:
+          description: The measurement behind this version, for tools to trace it back. Absent when nothing measured it.
+          type: object
+          required: [platform, run]
+          properties:
+            platform:
+              description: The platform's public address, such as the AutoTune install that measured it.
+              type: string
+            run:
+              description: The run that measured it, by the platform's id; AutoTune reads it at `<platform>/api/runs/<run>`.
+              type: string
     VariantSummary:
       description: A variant without its values.
       type: object

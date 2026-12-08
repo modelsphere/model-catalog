@@ -143,6 +143,26 @@
         "from": {
           "description": "The variant version it was made from, such as the baseline a campaign tuned.",
           "$ref": "#/$defs/measured"
+        },
+        "source": {
+          "description": "The measurement behind this version, for tools to trace it back: the platform that measured it and its run there. Absent when nothing measured it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["platform", "run"],
+          "properties": {
+            "platform": {
+              "description": "The platform's public address, such as the AutoTune install that measured it.",
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "run": {
+              "description": "The run that measured it, by the platform's id; AutoTune reads it at <platform>/api/runs/<run>.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
         }
       },
       "if": {

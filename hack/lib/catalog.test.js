@@ -190,6 +190,7 @@ const origins = [
     url: "http://autotune.example/campaigns/90",
     policy: "llm-agent@1.7",
     from: "sglang-tp4@1.0.0",
+    source: { platform: "http://autotune.example", run: "1902" },
   },
   { variant: "sglang-tp4@1.0.0", tool: "baseline-hub", url: "http://autotune.example/baseline-hub/53" },
 ];
@@ -211,6 +212,10 @@ test("a v2 metadata.yaml records where its variants came from, and what an uplif
     { origins: [{ variant: "sglang-tp8", tool: "manual" }] }, // the version it is the origin of
     { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", url: "javascript:alert(1)" }] },
     { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", note: "x" }] },
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a.example" } }] }, // which run
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "ftp://a.example", run: "1" } }] },
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a", run: 1 } }] }, // a string id
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a", run: "1", job: "2" } }] },
     { tuning: [{ ...tuned, metric: "throughput" }] },
     { tuning: [{ ...tuned, metric: "output_tpm@p90" }] }, // a rate has no statistic
     { tuning: [{ ...tuned, metric: "ttft_ms@p95" }] },
