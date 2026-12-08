@@ -28,6 +28,7 @@ const {
 } = require("./lib/catalog");
 const { reportProblem } = require("./lib/report");
 const { variantProblems } = require("./lib/variant-rules");
+const { changedVariantValueProblems } = require("./lib/variant-policy");
 const { paint, marks, plural } = require("./lib/style");
 
 const {
@@ -559,6 +560,18 @@ function baseChecks(mergeBase) {
     fail(rel, [
       `values.commandOverride ${was == null ? "added" : "changed"}: it replaces the command line the chart builds, and swiss's extraArgs cannot reach it; put the engine's flags in extraArgs instead`,
     ]);
+  }
+
+  // Diff-only values policy for LLM engine recipes (sglang/vllm): measured
+  // modelRoute peers (modelsphere#96), no new cart.enabled, and no single-node
+  // hostNetwork (modelsphere#98). Unchanged files are never checked here.
+  for (const [rel, s] of status) {
+    if (s === "D" || !/^models\/[^/]+\/[^/]+\.yaml$/.test(rel)) continue;
+    const now = doc(path.join(root, rel));
+    if (now?.kind !== "Variant") continue;
+    const was = s === "A" ? undefined : parseAt(rel);
+    const lines = changedVariantValueProblems(now, was);
+    if (lines.length > 0) fail(rel, lines);
   }
 
   for (const name of modelNames()) {
