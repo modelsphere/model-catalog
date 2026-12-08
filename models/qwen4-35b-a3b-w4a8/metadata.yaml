@@ -26,12 +26,6 @@ tuning:
     workloads:
       - name: BFCL — bfcl-v4-multi-turn-long-context-v1
         uplift: 40.4
-  - baseline: vllm-tp2-ascend-910b4-1-baseline@1.0.0
-    optimized: vllm-tp2-ascend-910b4-1-optimized@1.0.0
-    uplift: 40.4
-    workloads:
-      - name: BFCL — bfcl-v4-multi-turn-long-context-v1
-        uplift: 40.4
     report: qwen4-35b-a3b-w4a8-ascend-910b4-1-report.html
 source:
   hf: Eco-Tech/Qwen4-35B-A3B-w4a8
