@@ -42,7 +42,6 @@ values:
     mountPath: /models
     hostPathType: Directory
     contextLength: '1048576'
-  dnsPolicy: ClusterFirstWithHostNet
   extraArgs:
     - --quantization=ascend
     - --enable-auto-tool-choice
@@ -70,9 +69,6 @@ values:
     requests:
       cpu: '16'
       memory: 128Gi
-  hangWatcher:
-    enabled: false
-  hostNetwork: true
   startupProbe:
     httpGet:
       path: /health
