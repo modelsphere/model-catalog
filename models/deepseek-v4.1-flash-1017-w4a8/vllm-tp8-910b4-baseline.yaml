@@ -18,7 +18,7 @@ apiVersion: catalog.swiss/v2
 kind: Variant
 model: deepseek-v4.1-flash-1017-w4a8
 id: vllm-tp8-910b4-baseline
-version: 1.0.0
+version: 1.0.1
 servedName: deepseek-v41
 description: >-
   Baseline: one Ascend 910B4 node, 8 cards. vLLM's Ascend backend (CANN) with TP8 and expert
@@ -63,16 +63,6 @@ values:
     # else in flight. That is not a context-length guarantee: 32 concurrent sequences share the
     # one pool. Read the startup line, not an arithmetic estimate from memory free per card.
     contextLength: "1048576"
-  # --- Host network, as the site runtime sets it; HCCL_IF_IP below is then the host IP.
-  #
-  # TP inside one node goes over HCCS rather than sockets, so a single-node instance does not need
-  # it -- it is kept because this is the configuration that was measured. Note what it costs: the
-  # chart always binds the engine to 0.0.0.0, so on a node with a public address this is an
-  # unauthenticated inference API on the internet. The site this was measured on has such nodes,
-  # and the exposure was accepted for the measurement window only. Either drop hostNetwork or
-  # firewall the node before serving traffic from this variant.
-  hostNetwork: true
-  dnsPolicy: ClusterFirstWithHostNet
   securityContext:
     privileged: true
   resources:
@@ -90,8 +80,7 @@ values:
     # long before this guard could fire.
     - name: VLLM_ENGINE_READY_TIMEOUT_S
       value: "360000"
-    # The cookbook script's HCCL block, kept as measured. Under hostNetwork status.podIP IS the
-    # host IP, which is what the measured script exported into HCCL_IF_IP; the three
+    # The cookbook script's HCCL block, kept as measured. The three
     # *_SOCKET_IFNAME variables matter for multi-node rendezvous and are inert on one node.
     - name: HCCL_IF_IP
       valueFrom:
@@ -178,3 +167,11 @@ values:
   # the site decides that, not the model.
   scaler:
     enabled: false
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 100
+        - use: backend-svc
+          priority: 1

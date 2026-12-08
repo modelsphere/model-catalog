@@ -2,7 +2,7 @@ apiVersion: catalog.swiss/v2
 kind: Variant
 model: deepseek-v4-flash-0731-nvfp4
 id: sglang-tp8-l3-6000d
-version: 1.0.7
+version: 1.0.8
 servedName: deepseek-v4-flash-0731-nvfp4
 engine: sglang
 description: >-
@@ -61,8 +61,7 @@ values:
       - "*.safetensors"
   extraArgs:
     # This engine fetches client-supplied http(s) media URLs server-side, and
-    # with no allowlist any domain is allowed. On a hostNetwork pod that turns
-    # an image_url into a request from the node itself.
+    # with no allowlist any domain is allowed.
     - --allowed-media-domains=none.invalid
     - --tp-size=8
     # Required on sm120: the default trtllm runner has no sm120 kernels and
@@ -104,7 +103,6 @@ values:
     sizeLimit: 64Gi
   service:
     port: 8050
-  hostNetwork: true
   rdma:
     enabled: true
   # SPDK needs these three, and NOT privileged: a privileged container receives
@@ -189,3 +187,11 @@ values:
         resource_limit: "650Gi"
   localKVOffload:
     enabled: false
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 100
+        - use: backend-svc
+          priority: 1

@@ -40,7 +40,7 @@ apiVersion: catalog.swiss/v2
 kind: Variant
 model: deepseek-v4.1-flash-1017-w4a8
 id: vllm-tp8-910b4-optimized
-version: 1.0.0
+version: 1.0.1
 servedName: deepseek-v41
 description: >-
   Tuned: one Ascend 910B4 node, 8 cards. vLLM's Ascend backend (CANN) with TP8 and expert
@@ -76,11 +76,6 @@ values:
     # else in flight. That is not a context-length guarantee: 48 concurrent sequences share the
     # one pool. Read the startup line, not an arithmetic estimate from memory free per card.
     contextLength: "1048576"
-  # --- Host network, as the site runtime sets it; HCCL_IF_IP below is then the host IP. The
-  # baseline's header explains what it costs -- the chart binds the engine to 0.0.0.0, so on a
-  # node with a public address this is an unauthenticated inference API on the internet.
-  hostNetwork: true
-  dnsPolicy: ClusterFirstWithHostNet
   securityContext:
     privileged: true
   resources:
@@ -178,3 +173,11 @@ values:
   # the site decides that, not the model.
   scaler:
     enabled: false
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 100
+        - use: backend-svc
+          priority: 1
