@@ -94,12 +94,6 @@ values:
       valueFrom:
         fieldRef:
           fieldPath: status.podIP
-    - name: GLOO_SOCKET_IFNAME
-      value: bond1
-    - name: TP_SOCKET_IFNAME
-      value: bond1
-    - name: HCCL_SOCKET_IFNAME
-      value: bond1
     # Collective communication: a larger buffer, and AIV expansion, where the vector cores drive
     # the transfer themselves instead of the AI CPU scheduling it. Both come from the vendor's A3
     # scripts. Measured together, +39.3% as a pair -- AIV's own share was never isolated, so do

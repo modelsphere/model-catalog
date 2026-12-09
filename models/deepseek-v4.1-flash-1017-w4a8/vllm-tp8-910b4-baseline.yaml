@@ -80,18 +80,11 @@ values:
     # long before this guard could fire.
     - name: VLLM_ENGINE_READY_TIMEOUT_S
       value: "360000"
-    # The cookbook script's HCCL block, kept as measured. The three
-    # *_SOCKET_IFNAME variables matter for multi-node rendezvous and are inert on one node.
+    # The cookbook script's HCCL settings.
     - name: HCCL_IF_IP
       valueFrom:
         fieldRef:
           fieldPath: status.podIP
-    - name: GLOO_SOCKET_IFNAME
-      value: bond1
-    - name: TP_SOCKET_IFNAME
-      value: bond1
-    - name: HCCL_SOCKET_IFNAME
-      value: bond1
     - name: HCCL_BUFFSIZE
       value: "1024"
     - name: HCCL_CONNECT_TIMEOUT
