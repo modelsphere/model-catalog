@@ -132,6 +132,12 @@
               },
               "from": {
                 "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
               }
             }
           }

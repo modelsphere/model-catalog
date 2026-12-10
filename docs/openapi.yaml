@@ -1175,6 +1175,11 @@ components:
         from:
           description: "The variant version it was made from, `<id>@<version>`."
           type: string
+        source:
+          description: Tool-specific string key-value map identifying the measurement behind this version, for tools to trace it back (e.g. `platform` and `run` for AutoTune). Absent when nothing measured it.
+          type: object
+          additionalProperties:
+            type: string
     VariantSummary:
       description: A variant without its values.
       type: object

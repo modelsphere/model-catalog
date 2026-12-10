@@ -143,6 +143,21 @@
         "from": {
           "description": "The variant version it was made from, such as the baseline a campaign tuned.",
           "$ref": "#/$defs/measured"
+        },
+        "source": {
+          "description": "Tool-specific string key-value map identifying the measurement behind this version, for tools to trace it back (e.g. platform and run for AutoTune). Absent when nothing measured it.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$",
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
         }
       },
       "if": {
