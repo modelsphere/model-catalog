@@ -75,8 +75,6 @@ values:
       port: http
     periodSeconds: 10
     failureThreshold: 3
-  securityContext:
-    privileged: true
   promptTokensDetails: true
   progressDeadlineSeconds: 7200
   terminationGracePeriodSeconds: 1200

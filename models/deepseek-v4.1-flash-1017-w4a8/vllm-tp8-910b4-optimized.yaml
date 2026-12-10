@@ -51,8 +51,7 @@ description: >-
 engine: vllm
 chart:
   name: vllm
-  # The floor the sibling Ascend entries declare; rendered and checked against 0.9.4.
-  version: ">=0.9.1"
+  version: ">=0.9.12"
 image:
   # The baseline's image, by the same digest: vllm-ascend 0.30.0rc2. This pair tunes
   # configuration, not builds -- see the baseline for why the reference is written this way.
@@ -76,8 +75,6 @@ values:
     # else in flight. That is not a context-length guarantee: 48 concurrent sequences share the
     # one pool. Read the startup line, not an arithmetic estimate from memory free per card.
     contextLength: "1048576"
-  securityContext:
-    privileged: true
   resources:
     requests:
       cpu: "32"
