@@ -135,15 +135,8 @@
               },
               "source": {
                 "type": "object",
-                "additionalProperties": false,
-                "required": ["platform", "run"],
-                "properties": {
-                  "platform": {
-                    "type": "string"
-                  },
-                  "run": {
-                    "type": "string"
-                  }
+                "additionalProperties": {
+                  "type": "string"
                 }
               }
             }

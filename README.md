@@ -125,9 +125,9 @@ percent it fell.
 
 **Where a variant came from** goes in `origins`, one entry per variant version: written by hand (`manual`), submitted
 through Baseline Hub (`baseline-hub`), or found by an AutoTune campaign (`autotune`). Only `variant` and `tool` are
-required; `policy` is for `autotune` only. A variant without an entry is not recorded. `source` names the measurement
-behind a version, for tools to trace it back: the platform that measured it and its run there. A version nothing
-measured has none.
+required; `policy` is for `autotune` only. A variant without an entry is not recorded. `source` is an optional string
+key-value map identifying the measurement behind a version, for tools to trace it back (e.g. `platform` and `run` for
+AutoTune). A version nothing measured has none.
 
 ```yaml
 origins:

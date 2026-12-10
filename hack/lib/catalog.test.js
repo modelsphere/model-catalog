@@ -202,6 +202,7 @@ test("a v2 metadata.yaml records where its variants came from, and what an uplif
   const ok = (m) => validate(m) || assert.fail(JSON.stringify(validate.errors));
   // No report: the result shows without a link.
   ok(meta({ origins: [...origins, { variant: "sglang-tp8@1.0.1", tool: "manual" }], tuning: [tuned] }));
+  ok(meta({ origins: [{ variant: "sglang-tp8@1.0.0", tool: "autotune", source: { platform: "http://a", run: "1", job: "2" } }] }));
   for (const metric of ["total_tpm", "request_rate", "ttft_ms@p90", "tpot_ms", "request_output_tps@mean"]) {
     ok(meta({ tuning: [{ ...tuned, metric }] }));
   }
@@ -212,10 +213,11 @@ test("a v2 metadata.yaml records where its variants came from, and what an uplif
     { origins: [{ variant: "sglang-tp8", tool: "manual" }] }, // the version it is the origin of
     { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", url: "javascript:alert(1)" }] },
     { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", note: "x" }] },
-    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a.example" } }] }, // which run
-    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "ftp://a.example", run: "1" } }] },
-    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a", run: 1 } }] }, // a string id
-    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { platform: "http://a", run: "1", job: "2" } }] },
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: {} }] }, // empty map
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: "1902" }] }, // not an object
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { run: 1 } }] }, // string values only
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { run: "" } }] }, // non-empty value
+    { origins: [{ variant: "sglang-tp8@1.0.0", tool: "manual", source: { "bad key": "1" } }] }, // key format
     { tuning: [{ ...tuned, metric: "throughput" }] },
     { tuning: [{ ...tuned, metric: "output_tpm@p90" }] }, // a rate has no statistic
     { tuning: [{ ...tuned, metric: "ttft_ms@p95" }] },
