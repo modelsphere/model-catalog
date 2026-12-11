@@ -3,13 +3,13 @@ apiVersion: catalog.swiss/v2
 kind: Variant
 model: qwen3.6-27b-w8a8
 id: vllm-tp2-ascend-910b4-1-baseline
-version: 1.1.3
+version: 1.1.4
 servedName: qwen3.6-27b
 description: 'Baseline: TP2 on two ASCEND-910B4-1 cards, single node, ascend weights.'
 engine: vllm
 chart:
   name: vllm
-  version: '>=0.9.1'
+  version: '>=0.9.12'
 image:
   repository: quay.io/ascend/vllm-ascend
   tag: pinned@sha256:7859b75177884252d2b703eff727831ccab4e33a8bde0a9b4ac7563facc98b33
@@ -29,7 +29,6 @@ values:
     mountPath: /models
     hostPathType: Directory
     contextLength: '133120'
-  dnsPolicy: ClusterFirstWithHostNet
   extraArgs:
     - --data-parallel-size=1
     - --tensor-parallel-size=2
@@ -62,7 +61,6 @@ values:
       memory: 128Gi
   hangWatcher:
     enabled: false
-  hostNetwork: true
   startupProbe:
     httpGet:
       path: /health
@@ -76,8 +74,14 @@ values:
       port: http
     periodSeconds: 10
     failureThreshold: 3
-  securityContext:
-    privileged: true
   promptTokensDetails: false
   progressDeadlineSeconds: 7200
   terminationGracePeriodSeconds: 1200
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 100
+        - use: backend-svc
+          priority: 1
