@@ -24,8 +24,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # --base is the ref the diff-only rules measure this PR against. The job
+      # checks out refs/pull/N/merge, whose first parent is the base branch tip
+      # the merge was made against, so HEAD^1 is that ref. Not
+      # pull_request.base.sha: GitHub records it when the PR is opened and never
+      # advances it, so on a branch older than the rules themselves the diff
+      # grows to include everything the base branch changed since, and the rules
+      # then report files the PR never touched.
       - name: Validate model schemas
-        run: npm run validate:schema -- --base ${{ github.event.pull_request.base.sha }}
+        run: npm run validate:schema -- --base HEAD^1
 
       # The catalog library, the Helm validator, the catalog server and the site.
       - name: Test
