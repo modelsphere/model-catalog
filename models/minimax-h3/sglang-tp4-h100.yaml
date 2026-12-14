@@ -1,0 +1,23 @@
+apiVersion: catalog.swiss/v2
+kind: Variant
+model: minimax-h3
+id: sglang-tp4-h100
+version: 1.0.0
+description: "Two pools, FL2VA and Ref2VA (with the 8-step Turbo LoRA), each one pod of four H100 80GB HBM3 GPUs at TP4. One variant per GPU product: a release whose replicas land on different products serves unevenly and scales on a queue depth that assumes equal replicas. Generation time on this product is not recorded; the figures elsewhere are about 68 s on an H800 and about 170 s on an A100 for the same 768P 4 s generation."
+engine: video
+chart:
+  name: minimax-h3
+  version: ">=0.3.0"
+requires:
+  gpus: 4
+  topology: single-node
+  vendor: nvidia
+  gpuProduct:
+    - NVIDIA-H100-80GB-HBM3
+inputs:
+  - key: sharedStorage.storageClass
+    title: Shared asset volume storage class
+    description: "A class that can do ReadWriteMany (CephFS, NFS): a task generated on one replica is downloaded from another. Empty is the cluster default class."
+    pattern: "|[a-z0-9]([-a-z0-9.]*[a-z0-9])?"
+    example: ceph-filesystem
+    default: ""
