@@ -1,0 +1,87 @@
+# Serving configs measured, and where marked tuned, by LLM AutoTune.
+apiVersion: catalog.swiss/v2
+kind: Variant
+model: qwen3.8-flash-next-w4a8
+id: vllm-tp8-ascend-910b4-1-baseline
+version: 1.0.0
+servedName: qwen3.8-flash-next
+description: 'Baseline: TP8 on eight ASCEND-910B4-1 GPUs, single node, ascend weights.'
+engine: vllm
+chart:
+  name: vllm
+  version: '>=0.9.12'
+image:
+  repository: quay.io/ascend/vllm-ascend
+  tag: v0.34.0rc1
+requires:
+  gpus: 8
+  topology: single-node
+  vendor: ascend
+  gpuProduct:
+    - Ascend-910B4
+values:
+  env:
+    - name: VLLM_USE_V2_MODEL_RUNNER
+      value: '1'
+    - name: VLLM_ENGINE_READY_TIMEOUT_S
+      value: '4800'
+    - name: HCCL_OP_EXPANSION_MODE
+      value: AIV
+  model:
+    mountPath: /models
+    hostPathType: Directory
+    contextLength: '131072'
+  extraArgs:
+    - --trust-remote-code
+    - --quantization=ascend
+    - --tensor-parallel-size=8
+    - --data-parallel-size=1
+    - --enable-expert-parallel
+    - --max-num-seqs=8
+    - --max-num-batched-tokens=4096
+    - --gpu-memory-utilization=0.93
+    - --enable-prefix-caching
+    - --mamba-cache-mode=align
+    - --async-scheduling
+    - --enable-auto-tool-choice
+    - --tool-call-parser=qwen3_xml
+    - --reasoning-parser=qwen3
+    - --engram-config={"cpu_offload":true,"dp_shared_memory":false}
+    - --compilation-config={"cudagraph_mode":"FULL_DECODE_ONLY"}
+    - --speculative-config={"method":"qwen3_5_mtp","num_speculative_tokens":3,"enforce_eager":false}
+    - --additional-config={"enable_cpu_binding":true,"enable_shared_expert_dp":true,"enable_fused_mc2":0,"enable_flashcomm1":true,"multistream_overlap_shared_expert":true,"ascend_compilation_config":{"fuse_norm_quant":false,"enable_npugraph_ex":true,"enable_static_kernel":false,"enable_super_kernel":false}}
+  lifecycle:
+    shutdownTimeout: 0
+  resources:
+    limits:
+      cpu: '16'
+      memory: 128Gi
+    requests:
+      cpu: '16'
+      memory: 128Gi
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 17
+        - use: backend-svc
+          priority: 1
+  hangWatcher:
+    enabled: false
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    failureThreshold: 500
+    initialDelaySeconds: 60
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    failureThreshold: 3
+  promptTokensDetails: false
+  progressDeadlineSeconds: 7200
+  terminationGracePeriodSeconds: 1200

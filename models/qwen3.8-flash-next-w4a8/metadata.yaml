@@ -1,0 +1,30 @@
+apiVersion: catalog.swiss/v2
+name: qwen3.8-flash-next-w4a8
+displayName: qwen3.8-flash-next
+description: qwen3.8-flash-next on 8 ASCEND-910B4-1 GPUs. Configs use ascend weights.
+family: qwen
+tags:
+  - chat
+  - reasoning
+  - tool-use
+defaultVariant: vllm-tp8-ascend-910b4-1-optimized
+origins:
+  - variant: vllm-tp8-ascend-910b4-1-baseline@1.0.0
+    tool: baseline-hub
+    by: link
+    url: http://172.28.44.16:30522/baseline-hub/353
+  - variant: vllm-tp8-ascend-910b4-1-optimized@1.0.0
+    tool: baseline-hub
+    by: link
+    url: http://172.28.44.16:30522/baseline-hub/363
+    from: vllm-tp8-ascend-910b4-1-baseline@1.0.0
+tuning:
+  - baseline: vllm-tp8-ascend-910b4-1-baseline@1.0.0
+    optimized: vllm-tp8-ascend-910b4-1-optimized@1.0.0
+    uplift: 11.4
+    workloads:
+      - name: BFCL — bfcl-v4-multi-turn-long-context-v1
+        uplift: 11.4
+    report: qwen3.8-flash-next-w4a8-ascend-910b4-1-report.html
+source:
+  hf: Eco-Tech/Qwen3.8-Flash-Next-w4a8
