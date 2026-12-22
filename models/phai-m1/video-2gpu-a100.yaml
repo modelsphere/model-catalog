@@ -1,0 +1,39 @@
+apiVersion: catalog.swiss/v2
+kind: Variant
+model: phai-m1
+id: video-2gpu-a100
+version: 1.0.0
+servedName: phan-m1
+description: >-
+  Two pools run the two-stage workflows for text or image input and multi-subject references.
+  Each pool starts with one Pod using two A100 SXM4 80GB GPUs, for four GPUs in total.
+link: https://github.com/modelsphere/phanmovie/blob/v0.1.1/env.md#model-files
+engine: video
+chart:
+  name: phanmovie
+  version: ">=0.1.1"
+requires:
+  gpus: 2
+  topology: single-node
+  vendor: nvidia
+  gpuProduct:
+    - NVIDIA-A100-SXM4-80GB
+inputs:
+  - key: sharedStorage.storageClass
+    title: Shared output volume storage class
+    description: Choose a ReadWriteMany storage class so every replica can serve generated videos. Leave empty to use the cluster default.
+    pattern: "|[a-z0-9]([-a-z0-9.]*[a-z0-9])?"
+    example: ceph-filesystem
+    default: ""
+values:
+  runtime:
+    referenceWorkflow: msr_two_stages
+  pools:
+    ti2vid_two_stages:
+      enabled: true
+    msr_two_stages:
+      enabled: true
+    dfr_high_quality:
+      enabled: false
+    dfr_msr:
+      enabled: false
