@@ -10,8 +10,8 @@ chart:
   name: vllm
   version: ">=0.9.12"
 image:
-  repository: 4pdosc/vllm-dsv41-sm80
-  tag: latest
+  repository: 4pdosc/vllm-openai
+  tag: v0.35.0-dsv41-sm80-opt
 requires:
   gpus: 8
   topology: single-node
