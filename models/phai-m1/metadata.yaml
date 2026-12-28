@@ -1,0 +1,15 @@
+apiVersion: catalog.swiss/v2
+name: phai-m1
+displayName: Phai-M1
+description: >-
+  Phai-M1 is a video generation model post-trained on LTX-2.5. Phanmovie serves text-to-video,
+  image-to-video and multi-subject reference generation through the V3 API.
+  Stage the split model weights and MSR LoRA, and configure a trusted prompt enhancer
+  through server.enhancerEnv before submitting jobs.
+homepage: https://modelscope.cn/models/PhaiModelLab/Phai-M1
+family: phai
+tags:
+  - video
+defaultVariant: video-2gpu-h100
+source:
+  hf: PhaiModelLab/Phai-M1
