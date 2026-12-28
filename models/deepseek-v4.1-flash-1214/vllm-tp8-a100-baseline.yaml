@@ -1,0 +1,53 @@
+apiVersion: catalog.swiss/v2
+kind: Variant
+model: deepseek-v4.1-flash-1214
+id: vllm-tp8-a100-baseline
+version: 1.0.0
+servedName: deepseek-flash
+description: "Baseline: TP8 on eight A100 80GB GPUs with the upstream vLLM image."
+engine: vllm
+chart:
+  name: vllm
+  version: ">=0.9.12"
+image:
+  repository: vllm/vllm-openai
+  tag: v0.35.0
+requires:
+  gpus: 8
+  topology: single-node
+  vendor: nvidia
+  gpuProduct:
+    - NVIDIA-A100-SXM4-80GB
+values:
+  model:
+    mountPath: /models
+    hostPathType: Directory
+    contextLength: ""
+  modelCheck:
+    requiredGlobs:
+      - config.json
+      - "*.safetensors"
+  service:
+    port: 8000
+  promptTokensDetails: true
+  extraArgs:
+    - --tensor-parallel-size=8
+    - --tokenizer-mode=deepseek_v41
+    - --max-num-batched-tokens=8192
+    - --max-num-seqs=64
+    - '--engram-config={"cpu_offload":true}'
+    - --reasoning-parser=deepseek_v41
+    - --tool-call-parser=deepseek_v41
+    - --enable-auto-tool-choice
+    - '--speculative-config={"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic","rejection_sample_method":"block"}'
+  resources:
+    requests:
+      memory: 384Gi
+  modelRoute:
+    nginx:
+      peers:
+        - use: backend
+          priority: 2
+          maxConcurrency: 64
+        - use: backend-svc
+          priority: 1
