@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek-V4.1-Flash-1214 on 8 × A100</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fg: #191919;
+        --dim: #666;
+        --bg: #fff;
+        --panel: #f5f6f8;
+        --line: #d9dce3;
+        --accent: #257de0;
+        --good: #006c10;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fg: #efefef;
+          --dim: #9c9c9c;
+          --bg: #191919;
+          --panel: #242424;
+          --line: #3a3a3a;
+          --accent: #338ced;
+          --good: #53c556;
+        }
+      }
+      html:lang(zh) .l-en,
+      html:not(:lang(zh)) .l-zh {
+        display: none;
+      }
+      body {
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+        max-width: 60rem;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.6 -apple-system,
+          "Segoe UI",
+          "Noto Sans",
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans SC",
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        font-size: 1.6rem;
+        line-height: 1.3;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 40px 0 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      p.sub {
+        color: var(--dim);
+        margin: 0 0 24px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 0.9rem;
+        font-variant-numeric: tabular-nums;
+      }
+      caption {
+        text-align: left;
+        color: var(--dim);
+        font-size: 0.85rem;
+        padding-bottom: 6px;
+      }
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 6px 8px;
+        text-align: right;
+        vertical-align: top;
+      }
+      thead th {
+        background: var(--panel);
+      }
+      tbody th {
+        font-weight: 400;
+      }
+      th.t,
+      td.t {
+        text-align: left;
+      }
+      th.g {
+        text-align: center;
+      }
+      th.t,
+      td {
+        white-space: nowrap;
+      }
+      strong.n {
+        color: var(--good);
+      }
+      .charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin: 20px 0;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        color: var(--dim);
+        font-size: 0.85rem;
+        padding-bottom: 8px;
+      }
+      .charts svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .ax {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .b1 {
+        fill: var(--accent);
+      }
+      .hit {
+        fill: transparent;
+      }
+      g:hover > .hit {
+        fill: var(--panel);
+      }
+      .cat,
+      .tick {
+        fill: var(--dim);
+        font-size: 11px;
+      }
+      .val {
+        fill: var(--fg);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      code {
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--panel);
+        padding: 1px 4px;
+        border-radius: 3px;
+      }
+      a {
+        color: var(--accent);
+      }
+      ul {
+        padding-left: 1.3rem;
+      }
+      li {
+        margin: 6px 0;
+      }
+    </style>
+    <script>
+      // The model catalog opens a report at #en; the website sets the document's lang itself.
+      if (/^#(en|zh)$/.test(location.hash)) document.documentElement.lang = location.hash === "#zh" ? "zh-CN" : "en";
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>
+        <span class="l-en">DeepSeek-V4.1-Flash-1214 on 8 × A100: baseline against optimized</span
+        ><span class="l-zh" lang="zh-CN">DeepSeek-V4.1-Flash-1214 在 8 × A100 上的基线与调优对照</span>
+      </h1>
+      <div class="l-en" lang="en">
+        <p class="sub">
+          One server with eight NVIDIA A100-SXM4-80GB GPUs, vLLM v0.35.0. This report was written by hand from the benchmark results; AutoTune did not
+          generate it.
+        </p>
+        <h2>Result</h2>
+        <p>
+          At one concurrent request the optimized recipe generates <strong class="n">393.7 tok/s</strong> against 336.5, a gain of
+          <strong class="n">16.98%</strong> (2k + 512). At 32 concurrent requests it reaches <strong class="n">2,337.6 tok/s</strong> against 2,191.6,
+          a gain of <strong class="n">6.66%</strong>.
+        </p>
+        <p>All ten load points improve. The gain is largest at 1 and 2 concurrent requests, narrows to 1.53–2.13% at 16, and widens again at 32.</p>
+        <div class="charts">
+          <figure>
+            <figcaption>Output throughput gain (%), higher is better</figcaption>
+            <svg viewBox="0 0 400 268" role="img" aria-label="Output throughput gain (%), higher is better">
+              <text class="cat" x="0" y="14">2k + 512 · concurrency</text>
+              <g>
+                <title>2k + 512, concurrency 1: 16.98%</title>
+                <rect class="hit" x="0" y="22" width="400" height="20" />
+                <text class="tick" x="22" y="36" text-anchor="end">1</text>
+                <path class="b1" d="M30 25 H315.7 A4 4 0 0 1 319.7 29 V35 A4 4 0 0 1 315.7 39 H30 Z" />
+                <text class="val" x="326.7" y="36">16.98</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 2: 12.56%</title>
+                <rect class="hit" x="0" y="42" width="400" height="20" />
+                <text class="tick" x="22" y="56" text-anchor="end">2</text>
+                <path class="b1" d="M30 45 H240.3 A4 4 0 0 1 244.3 49 V55 A4 4 0 0 1 240.3 59 H30 Z" />
+                <text class="val" x="251.3" y="56">12.56</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 4: 6.95%</title>
+                <rect class="hit" x="0" y="62" width="400" height="20" />
+                <text class="tick" x="22" y="76" text-anchor="end">4</text>
+                <path class="b1" d="M30 65 H144.6 A4 4 0 0 1 148.6 69 V75 A4 4 0 0 1 144.6 79 H30 Z" />
+                <text class="val" x="155.6" y="76">6.95</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 8: 3.97%</title>
+                <rect class="hit" x="0" y="82" width="400" height="20" />
+                <text class="tick" x="22" y="96" text-anchor="end">8</text>
+                <path class="b1" d="M30 85 H93.7 A4 4 0 0 1 97.7 89 V95 A4 4 0 0 1 93.7 99 H30 Z" />
+                <text class="val" x="104.7" y="96">3.97</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 16: 2.13%</title>
+                <rect class="hit" x="0" y="102" width="400" height="20" />
+                <text class="tick" x="22" y="116" text-anchor="end">16</text>
+                <path class="b1" d="M30 105 H62.3 A4 4 0 0 1 66.3 109 V115 A4 4 0 0 1 62.3 119 H30 Z" />
+                <text class="val" x="73.3" y="116">2.13</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 32: 6.66%</title>
+                <rect class="hit" x="0" y="122" width="400" height="20" />
+                <text class="tick" x="22" y="136" text-anchor="end">32</text>
+                <path class="b1" d="M30 125 H139.6 A4 4 0 0 1 143.6 129 V135 A4 4 0 0 1 139.6 139 H30 Z" />
+                <text class="val" x="150.6" y="136">6.66</text>
+              </g>
+              <line class="ax" x1="30" y1="22" x2="30" y2="142" />
+              <text class="cat" x="0" y="168">8k + 512 · concurrency</text>
+              <g>
+                <title>8k + 512, concurrency 1: 13.71%</title>
+                <rect class="hit" x="0" y="176" width="400" height="20" />
+                <text class="tick" x="22" y="190" text-anchor="end">1</text>
+                <path class="b1" d="M30 179 H259.9 A4 4 0 0 1 263.9 183 V189 A4 4 0 0 1 259.9 193 H30 Z" />
+                <text class="val" x="270.9" y="190">13.71</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 4: 4.77%</title>
+                <rect class="hit" x="0" y="196" width="400" height="20" />
+                <text class="tick" x="22" y="210" text-anchor="end">4</text>
+                <path class="b1" d="M30 199 H107.4 A4 4 0 0 1 111.4 203 V209 A4 4 0 0 1 107.4 213 H30 Z" />
+                <text class="val" x="118.4" y="210">4.77</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 8: 2.81%</title>
+                <rect class="hit" x="0" y="216" width="400" height="20" />
+                <text class="tick" x="22" y="230" text-anchor="end">8</text>
+                <path class="b1" d="M30 219 H73.9 A4 4 0 0 1 77.9 223 V229 A4 4 0 0 1 73.9 233 H30 Z" />
+                <text class="val" x="84.9" y="230">2.81</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 16: 1.53%</title>
+                <rect class="hit" x="0" y="236" width="400" height="20" />
+                <text class="tick" x="22" y="250" text-anchor="end">16</text>
+                <path class="b1" d="M30 239 H52.1 A4 4 0 0 1 56.1 243 V249 A4 4 0 0 1 52.1 253 H30 Z" />
+                <text class="val" x="63.1" y="250">1.53</text>
+              </g>
+              <line class="ax" x1="30" y1="176" x2="30" y2="256" />
+            </svg>
+          </figure>
+          <figure>
+            <figcaption>Reduction in time per output token, TPOT p50 (%), higher is better</figcaption>
+            <svg viewBox="0 0 400 268" role="img" aria-label="Reduction in time per output token, TPOT p50 (%), higher is better">
+              <text class="cat" x="0" y="14">2k + 512 · concurrency</text>
+              <g>
+                <title>2k + 512, concurrency 1: 15.33%</title>
+                <rect class="hit" x="0" y="22" width="400" height="20" />
+                <text class="tick" x="22" y="36" text-anchor="end">1</text>
+                <path class="b1" d="M30 25 H287.5 A4 4 0 0 1 291.5 29 V35 A4 4 0 0 1 287.5 39 H30 Z" />
+                <text class="val" x="298.5" y="36">15.33</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 2: 11.52%</title>
+                <rect class="hit" x="0" y="42" width="400" height="20" />
+                <text class="tick" x="22" y="56" text-anchor="end">2</text>
+                <path class="b1" d="M30 45 H222.5 A4 4 0 0 1 226.5 49 V55 A4 4 0 0 1 222.5 59 H30 Z" />
+                <text class="val" x="233.5" y="56">11.52</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 4: 8.25%</title>
+                <rect class="hit" x="0" y="62" width="400" height="20" />
+                <text class="tick" x="22" y="76" text-anchor="end">4</text>
+                <path class="b1" d="M30 65 H166.7 A4 4 0 0 1 170.7 69 V75 A4 4 0 0 1 166.7 79 H30 Z" />
+                <text class="val" x="177.7" y="76">8.25</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 8: 5.59%</title>
+                <rect class="hit" x="0" y="82" width="400" height="20" />
+                <text class="tick" x="22" y="96" text-anchor="end">8</text>
+                <path class="b1" d="M30 85 H121.4 A4 4 0 0 1 125.4 89 V95 A4 4 0 0 1 121.4 99 H30 Z" />
+                <text class="val" x="132.4" y="96">5.59</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 16: 2.24%</title>
+                <rect class="hit" x="0" y="102" width="400" height="20" />
+                <text class="tick" x="22" y="116" text-anchor="end">16</text>
+                <path class="b1" d="M30 105 H64.2 A4 4 0 0 1 68.2 109 V115 A4 4 0 0 1 64.2 119 H30 Z" />
+                <text class="val" x="75.2" y="116">2.24</text>
+              </g>
+              <g>
+                <title>2k + 512, concurrency 32: 8.17%</title>
+                <rect class="hit" x="0" y="122" width="400" height="20" />
+                <text class="tick" x="22" y="136" text-anchor="end">32</text>
+                <path class="b1" d="M30 125 H165.4 A4 4 0 0 1 169.4 129 V135 A4 4 0 0 1 165.4 139 H30 Z" />
+                <text class="val" x="176.4" y="136">8.17</text>
+              </g>
+              <line class="ax" x1="30" y1="22" x2="30" y2="142" />
+              <text class="cat" x="0" y="168">8k + 512 · concurrency</text>
+              <g>
+                <title>8k + 512, concurrency 1: 16.85%</title>
+                <rect class="hit" x="0" y="176" width="400" height="20" />
+                <text class="tick" x="22" y="190" text-anchor="end">1</text>
+                <path class="b1" d="M30 179 H313.4 A4 4 0 0 1 317.4 183 V189 A4 4 0 0 1 313.4 193 H30 Z" />
+                <text class="val" x="324.4" y="190">16.85</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 4: 6.39%</title>
+                <rect class="hit" x="0" y="196" width="400" height="20" />
+                <text class="tick" x="22" y="210" text-anchor="end">4</text>
+                <path class="b1" d="M30 199 H135.0 A4 4 0 0 1 139.0 203 V209 A4 4 0 0 1 135.0 213 H30 Z" />
+                <text class="val" x="146.0" y="210">6.39</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 8: 4.39%</title>
+                <rect class="hit" x="0" y="216" width="400" height="20" />
+                <text class="tick" x="22" y="230" text-anchor="end">8</text>
+                <path class="b1" d="M30 219 H100.9 A4 4 0 0 1 104.9 223 V229 A4 4 0 0 1 100.9 233 H30 Z" />
+                <text class="val" x="111.9" y="230">4.39</text>
+              </g>
+              <g>
+                <title>8k + 512, concurrency 16: 5.16%</title>
+                <rect class="hit" x="0" y="236" width="400" height="20" />
+                <text class="tick" x="22" y="250" text-anchor="end">16</text>
+                <path class="b1" d="M30 239 H114.0 A4 4 0 0 1 118.0 243 V249 A4 4 0 0 1 114.0 253 H30 Z" />
+                <text class="val" x="125.0" y="250">5.16</text>
+              </g>
+              <line class="ax" x1="30" y1="176" x2="30" y2="256" />
+            </svg>
+          </figure>
+        </div>
+        <div class="scroll">
+          <table>
+            <caption>
+              Baseline against optimized at each load point. 2k + 512 is 2,048 input and 512 output tokens per request; 8k + 512 is 8,192 and 512.
+            </caption>
+            <thead>
+              <tr>
+                <th class="t" scope="col" rowspan="2">Load</th>
+                <th scope="col" rowspan="2">Concurrency</th>
+                <th class="g" scope="colgroup" colspan="3">Output throughput (tok/s)</th>
+                <th class="g" scope="colgroup" colspan="3">TPOT p50 (ms)</th>
+                <th class="g" scope="colgroup" colspan="2">ITL p50 (ms)</th>
+              </tr>
+              <tr>
+                <th scope="col">Baseline</th>
+                <th scope="col">Optimized</th>
+                <th scope="col">Change</th>
+                <th scope="col">Baseline</th>
+                <th scope="col">Optimized</th>
+                <th scope="col">Change</th>
+                <th scope="col">Baseline</th>
+                <th scope="col">Optimized</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>1</td>
+                <td>336.5</td>
+                <td>393.7</td>
+                <td><strong class="n">+16.98%</strong></td>
+                <td>2.70</td>
+                <td>2.29</td>
+                <td><strong class="n">−15.33%</strong></td>
+                <td>9.45</td>
+                <td>7.91</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>2</td>
+                <td>590.5</td>
+                <td>664.7</td>
+                <td><strong class="n">+12.56%</strong></td>
+                <td>3.15</td>
+                <td>2.79</td>
+                <td><strong class="n">−11.52%</strong></td>
+                <td>10.82</td>
+                <td>9.48</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>4</td>
+                <td>862.0</td>
+                <td>921.9</td>
+                <td><strong class="n">+6.95%</strong></td>
+                <td>4.23</td>
+                <td>3.88</td>
+                <td><strong class="n">−8.25%</strong></td>
+                <td>13.77</td>
+                <td>12.86</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>8</td>
+                <td>1,328.9</td>
+                <td>1,381.6</td>
+                <td><strong class="n">+3.97%</strong></td>
+                <td>5.35</td>
+                <td>5.06</td>
+                <td><strong class="n">−5.59%</strong></td>
+                <td>17.97</td>
+                <td>17.22</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>16</td>
+                <td>1,864.9</td>
+                <td>1,904.6</td>
+                <td><strong class="n">+2.13%</strong></td>
+                <td>7.42</td>
+                <td>7.26</td>
+                <td><strong class="n">−2.24%</strong></td>
+                <td>25.41</td>
+                <td>24.54</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>32</td>
+                <td>2,191.6</td>
+                <td>2,337.6</td>
+                <td><strong class="n">+6.66%</strong></td>
+                <td>12.35</td>
+                <td>11.34</td>
+                <td><strong class="n">−8.17%</strong></td>
+                <td>39.46</td>
+                <td>36.35</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>1</td>
+                <td>295.3</td>
+                <td>335.8</td>
+                <td><strong class="n">+13.71%</strong></td>
+                <td>2.73</td>
+                <td>2.27</td>
+                <td><strong class="n">−16.85%</strong></td>
+                <td>9.57</td>
+                <td>7.95</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>4</td>
+                <td>754.8</td>
+                <td>790.8</td>
+                <td><strong class="n">+4.77%</strong></td>
+                <td>4.12</td>
+                <td>3.85</td>
+                <td><strong class="n">−6.39%</strong></td>
+                <td>13.92</td>
+                <td>13.03</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>8</td>
+                <td>1,070.4</td>
+                <td>1,100.5</td>
+                <td><strong class="n">+2.81%</strong></td>
+                <td>5.30</td>
+                <td>5.07</td>
+                <td><strong class="n">−4.39%</strong></td>
+                <td>17.95</td>
+                <td>17.11</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>16</td>
+                <td>1,387.9</td>
+                <td>1,409.1</td>
+                <td><strong class="n">+1.53%</strong></td>
+                <td>8.45</td>
+                <td>8.01</td>
+                <td><strong class="n">−5.16%</strong></td>
+                <td>25.08</td>
+                <td>24.28</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2>What was compared</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                <th class="t" scope="col">Baseline</th>
+                <th class="t" scope="col">Optimized</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="t" scope="row">Recipe</th>
+                <td class="t"><code>vllm-tp8-a100-baseline</code></td>
+                <td class="t"><code>vllm-tp8-a100-optimized</code></td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">Recipe image</th>
+                <td class="t"><code>vllm/vllm-openai:v0.35.0</code></td>
+                <td class="t"><code>4pdosc/vllm-openai:v0.35.0-dsv41-sm80-opt</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The baseline is vLLM v0.35.0, which already includes the A100 decode path from
+          <a href="https://github.com/vllm-project/vllm/pull/66497">PR #66497</a>. Both sides ran tensor parallelism across the eight GPUs, Engram CPU
+          offload and DSpark speculative decoding with five draft tokens.
+        </p>
+        <h2>What the optimized build changes</h2>
+        <ul>
+          <li><strong>MoE.</strong> Small batches use fused kernels for routing, expert computation and reduction, with fewer kernel launches.</li>
+          <li>
+            <strong>Communication.</strong> All-reduce overlaps with neighbouring work, and its fused path now holds 192 rows. That is a full
+            verification batch at 32 concurrent requests (32 × 6), which is where the gain at 32 comes from.
+          </li>
+          <li><strong>Sparse attention.</strong> Decode reuses physical index lookups across layers, and the most common merge shape is unrolled.</li>
+          <li>
+            <strong>DSpark sampling.</strong> The Markov projection is split across the eight GPUs, and the draft model uses an FP8 output head at
+            small batch sizes.
+          </li>
+        </ul>
+        <h2>How it was measured</h2>
+        <ul>
+          <li>Fixed random prompts, <code>temperature=0.6</code>, <code>seed=42</code>, with early stopping at EOS turned off.</li>
+          <li>
+            The speculative acceptance length was fixed at a synthetic 3.51 (3.5103 measured on both sides), so the comparison isolates engine speed.
+            Real traffic accepts more or fewer draft tokens depending on its content, and throughput moves with it.
+          </li>
+          <li>The benchmark measures speed. It does not evaluate output accuracy.</li>
+        </ul>
+      </div>
+      <div class="l-zh" lang="zh-CN">
+        <p class="sub">单台服务器，8 张 NVIDIA A100-SXM4-80GB，vLLM v0.35.0。本报告根据测试结果手工整理，并非由 AutoTune 生成。</p>
+        <h2>结果</h2>
+        <p>
+          单并发时，优化版的输出吞吐为 <strong class="n">393.7 tok/s</strong>，基线为 336.5，提升 <strong class="n">16.98%</strong>（2k + 512）。32
+          并发时达到 <strong class="n">2,337.6 tok/s</strong>，基线为 2,191.6，提升 <strong class="n">6.66%</strong>。
+        </p>
+        <p>10 组测试全部有提升。1 和 2 并发时提升最大，16 并发时收窄到 1.53%～2.13%，32 并发时再次扩大。</p>
+        <div class="charts">
+          <figure>
+            <figcaption>输出吞吐提升（%），越高越好</figcaption>
+            <svg viewBox="0 0 400 268" role="img" aria-label="输出吞吐提升（%），越高越好">
+              <text class="cat" x="0" y="14">2k + 512 · 并发</text>
+              <g>
+                <title>2k + 512, 并发 1: 16.98%</title>
+                <rect class="hit" x="0" y="22" width="400" height="20" />
+                <text class="tick" x="22" y="36" text-anchor="end">1</text>
+                <path class="b1" d="M30 25 H315.7 A4 4 0 0 1 319.7 29 V35 A4 4 0 0 1 315.7 39 H30 Z" />
+                <text class="val" x="326.7" y="36">16.98</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 2: 12.56%</title>
+                <rect class="hit" x="0" y="42" width="400" height="20" />
+                <text class="tick" x="22" y="56" text-anchor="end">2</text>
+                <path class="b1" d="M30 45 H240.3 A4 4 0 0 1 244.3 49 V55 A4 4 0 0 1 240.3 59 H30 Z" />
+                <text class="val" x="251.3" y="56">12.56</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 4: 6.95%</title>
+                <rect class="hit" x="0" y="62" width="400" height="20" />
+                <text class="tick" x="22" y="76" text-anchor="end">4</text>
+                <path class="b1" d="M30 65 H144.6 A4 4 0 0 1 148.6 69 V75 A4 4 0 0 1 144.6 79 H30 Z" />
+                <text class="val" x="155.6" y="76">6.95</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 8: 3.97%</title>
+                <rect class="hit" x="0" y="82" width="400" height="20" />
+                <text class="tick" x="22" y="96" text-anchor="end">8</text>
+                <path class="b1" d="M30 85 H93.7 A4 4 0 0 1 97.7 89 V95 A4 4 0 0 1 93.7 99 H30 Z" />
+                <text class="val" x="104.7" y="96">3.97</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 16: 2.13%</title>
+                <rect class="hit" x="0" y="102" width="400" height="20" />
+                <text class="tick" x="22" y="116" text-anchor="end">16</text>
+                <path class="b1" d="M30 105 H62.3 A4 4 0 0 1 66.3 109 V115 A4 4 0 0 1 62.3 119 H30 Z" />
+                <text class="val" x="73.3" y="116">2.13</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 32: 6.66%</title>
+                <rect class="hit" x="0" y="122" width="400" height="20" />
+                <text class="tick" x="22" y="136" text-anchor="end">32</text>
+                <path class="b1" d="M30 125 H139.6 A4 4 0 0 1 143.6 129 V135 A4 4 0 0 1 139.6 139 H30 Z" />
+                <text class="val" x="150.6" y="136">6.66</text>
+              </g>
+              <line class="ax" x1="30" y1="22" x2="30" y2="142" />
+              <text class="cat" x="0" y="168">8k + 512 · 并发</text>
+              <g>
+                <title>8k + 512, 并发 1: 13.71%</title>
+                <rect class="hit" x="0" y="176" width="400" height="20" />
+                <text class="tick" x="22" y="190" text-anchor="end">1</text>
+                <path class="b1" d="M30 179 H259.9 A4 4 0 0 1 263.9 183 V189 A4 4 0 0 1 259.9 193 H30 Z" />
+                <text class="val" x="270.9" y="190">13.71</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 4: 4.77%</title>
+                <rect class="hit" x="0" y="196" width="400" height="20" />
+                <text class="tick" x="22" y="210" text-anchor="end">4</text>
+                <path class="b1" d="M30 199 H107.4 A4 4 0 0 1 111.4 203 V209 A4 4 0 0 1 107.4 213 H30 Z" />
+                <text class="val" x="118.4" y="210">4.77</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 8: 2.81%</title>
+                <rect class="hit" x="0" y="216" width="400" height="20" />
+                <text class="tick" x="22" y="230" text-anchor="end">8</text>
+                <path class="b1" d="M30 219 H73.9 A4 4 0 0 1 77.9 223 V229 A4 4 0 0 1 73.9 233 H30 Z" />
+                <text class="val" x="84.9" y="230">2.81</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 16: 1.53%</title>
+                <rect class="hit" x="0" y="236" width="400" height="20" />
+                <text class="tick" x="22" y="250" text-anchor="end">16</text>
+                <path class="b1" d="M30 239 H52.1 A4 4 0 0 1 56.1 243 V249 A4 4 0 0 1 52.1 253 H30 Z" />
+                <text class="val" x="63.1" y="250">1.53</text>
+              </g>
+              <line class="ax" x1="30" y1="176" x2="30" y2="256" />
+            </svg>
+          </figure>
+          <figure>
+            <figcaption>每个输出 Token 耗时 TPOT p50 降幅（%），越高越好</figcaption>
+            <svg viewBox="0 0 400 268" role="img" aria-label="每个输出 Token 耗时 TPOT p50 降幅（%），越高越好">
+              <text class="cat" x="0" y="14">2k + 512 · 并发</text>
+              <g>
+                <title>2k + 512, 并发 1: 15.33%</title>
+                <rect class="hit" x="0" y="22" width="400" height="20" />
+                <text class="tick" x="22" y="36" text-anchor="end">1</text>
+                <path class="b1" d="M30 25 H287.5 A4 4 0 0 1 291.5 29 V35 A4 4 0 0 1 287.5 39 H30 Z" />
+                <text class="val" x="298.5" y="36">15.33</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 2: 11.52%</title>
+                <rect class="hit" x="0" y="42" width="400" height="20" />
+                <text class="tick" x="22" y="56" text-anchor="end">2</text>
+                <path class="b1" d="M30 45 H222.5 A4 4 0 0 1 226.5 49 V55 A4 4 0 0 1 222.5 59 H30 Z" />
+                <text class="val" x="233.5" y="56">11.52</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 4: 8.25%</title>
+                <rect class="hit" x="0" y="62" width="400" height="20" />
+                <text class="tick" x="22" y="76" text-anchor="end">4</text>
+                <path class="b1" d="M30 65 H166.7 A4 4 0 0 1 170.7 69 V75 A4 4 0 0 1 166.7 79 H30 Z" />
+                <text class="val" x="177.7" y="76">8.25</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 8: 5.59%</title>
+                <rect class="hit" x="0" y="82" width="400" height="20" />
+                <text class="tick" x="22" y="96" text-anchor="end">8</text>
+                <path class="b1" d="M30 85 H121.4 A4 4 0 0 1 125.4 89 V95 A4 4 0 0 1 121.4 99 H30 Z" />
+                <text class="val" x="132.4" y="96">5.59</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 16: 2.24%</title>
+                <rect class="hit" x="0" y="102" width="400" height="20" />
+                <text class="tick" x="22" y="116" text-anchor="end">16</text>
+                <path class="b1" d="M30 105 H64.2 A4 4 0 0 1 68.2 109 V115 A4 4 0 0 1 64.2 119 H30 Z" />
+                <text class="val" x="75.2" y="116">2.24</text>
+              </g>
+              <g>
+                <title>2k + 512, 并发 32: 8.17%</title>
+                <rect class="hit" x="0" y="122" width="400" height="20" />
+                <text class="tick" x="22" y="136" text-anchor="end">32</text>
+                <path class="b1" d="M30 125 H165.4 A4 4 0 0 1 169.4 129 V135 A4 4 0 0 1 165.4 139 H30 Z" />
+                <text class="val" x="176.4" y="136">8.17</text>
+              </g>
+              <line class="ax" x1="30" y1="22" x2="30" y2="142" />
+              <text class="cat" x="0" y="168">8k + 512 · 并发</text>
+              <g>
+                <title>8k + 512, 并发 1: 16.85%</title>
+                <rect class="hit" x="0" y="176" width="400" height="20" />
+                <text class="tick" x="22" y="190" text-anchor="end">1</text>
+                <path class="b1" d="M30 179 H313.4 A4 4 0 0 1 317.4 183 V189 A4 4 0 0 1 313.4 193 H30 Z" />
+                <text class="val" x="324.4" y="190">16.85</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 4: 6.39%</title>
+                <rect class="hit" x="0" y="196" width="400" height="20" />
+                <text class="tick" x="22" y="210" text-anchor="end">4</text>
+                <path class="b1" d="M30 199 H135.0 A4 4 0 0 1 139.0 203 V209 A4 4 0 0 1 135.0 213 H30 Z" />
+                <text class="val" x="146.0" y="210">6.39</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 8: 4.39%</title>
+                <rect class="hit" x="0" y="216" width="400" height="20" />
+                <text class="tick" x="22" y="230" text-anchor="end">8</text>
+                <path class="b1" d="M30 219 H100.9 A4 4 0 0 1 104.9 223 V229 A4 4 0 0 1 100.9 233 H30 Z" />
+                <text class="val" x="111.9" y="230">4.39</text>
+              </g>
+              <g>
+                <title>8k + 512, 并发 16: 5.16%</title>
+                <rect class="hit" x="0" y="236" width="400" height="20" />
+                <text class="tick" x="22" y="250" text-anchor="end">16</text>
+                <path class="b1" d="M30 239 H114.0 A4 4 0 0 1 118.0 243 V249 A4 4 0 0 1 114.0 253 H30 Z" />
+                <text class="val" x="125.0" y="250">5.16</text>
+              </g>
+              <line class="ax" x1="30" y1="176" x2="30" y2="256" />
+            </svg>
+          </figure>
+        </div>
+        <div class="scroll">
+          <table>
+            <caption>
+              各负载下基线与优化版对照。2k + 512 表示每个请求输入 2,048、输出 512 个 Token；8k + 512 表示输入 8,192、输出 512。
+            </caption>
+            <thead>
+              <tr>
+                <th class="t" scope="col" rowspan="2">负载</th>
+                <th scope="col" rowspan="2">并发</th>
+                <th class="g" scope="colgroup" colspan="3">输出吞吐（tok/s）</th>
+                <th class="g" scope="colgroup" colspan="3">TPOT p50（ms）</th>
+                <th class="g" scope="colgroup" colspan="2">ITL p50（ms）</th>
+              </tr>
+              <tr>
+                <th scope="col">基线</th>
+                <th scope="col">优化版</th>
+                <th scope="col">变化</th>
+                <th scope="col">基线</th>
+                <th scope="col">优化版</th>
+                <th scope="col">变化</th>
+                <th scope="col">基线</th>
+                <th scope="col">优化版</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>1</td>
+                <td>336.5</td>
+                <td>393.7</td>
+                <td><strong class="n">+16.98%</strong></td>
+                <td>2.70</td>
+                <td>2.29</td>
+                <td><strong class="n">−15.33%</strong></td>
+                <td>9.45</td>
+                <td>7.91</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>2</td>
+                <td>590.5</td>
+                <td>664.7</td>
+                <td><strong class="n">+12.56%</strong></td>
+                <td>3.15</td>
+                <td>2.79</td>
+                <td><strong class="n">−11.52%</strong></td>
+                <td>10.82</td>
+                <td>9.48</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>4</td>
+                <td>862.0</td>
+                <td>921.9</td>
+                <td><strong class="n">+6.95%</strong></td>
+                <td>4.23</td>
+                <td>3.88</td>
+                <td><strong class="n">−8.25%</strong></td>
+                <td>13.77</td>
+                <td>12.86</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>8</td>
+                <td>1,328.9</td>
+                <td>1,381.6</td>
+                <td><strong class="n">+3.97%</strong></td>
+                <td>5.35</td>
+                <td>5.06</td>
+                <td><strong class="n">−5.59%</strong></td>
+                <td>17.97</td>
+                <td>17.22</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>16</td>
+                <td>1,864.9</td>
+                <td>1,904.6</td>
+                <td><strong class="n">+2.13%</strong></td>
+                <td>7.42</td>
+                <td>7.26</td>
+                <td><strong class="n">−2.24%</strong></td>
+                <td>25.41</td>
+                <td>24.54</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">2k + 512</th>
+                <td>32</td>
+                <td>2,191.6</td>
+                <td>2,337.6</td>
+                <td><strong class="n">+6.66%</strong></td>
+                <td>12.35</td>
+                <td>11.34</td>
+                <td><strong class="n">−8.17%</strong></td>
+                <td>39.46</td>
+                <td>36.35</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>1</td>
+                <td>295.3</td>
+                <td>335.8</td>
+                <td><strong class="n">+13.71%</strong></td>
+                <td>2.73</td>
+                <td>2.27</td>
+                <td><strong class="n">−16.85%</strong></td>
+                <td>9.57</td>
+                <td>7.95</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>4</td>
+                <td>754.8</td>
+                <td>790.8</td>
+                <td><strong class="n">+4.77%</strong></td>
+                <td>4.12</td>
+                <td>3.85</td>
+                <td><strong class="n">−6.39%</strong></td>
+                <td>13.92</td>
+                <td>13.03</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>8</td>
+                <td>1,070.4</td>
+                <td>1,100.5</td>
+                <td><strong class="n">+2.81%</strong></td>
+                <td>5.30</td>
+                <td>5.07</td>
+                <td><strong class="n">−4.39%</strong></td>
+                <td>17.95</td>
+                <td>17.11</td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">8k + 512</th>
+                <td>16</td>
+                <td>1,387.9</td>
+                <td>1,409.1</td>
+                <td><strong class="n">+1.53%</strong></td>
+                <td>8.45</td>
+                <td>8.01</td>
+                <td><strong class="n">−5.16%</strong></td>
+                <td>25.08</td>
+                <td>24.28</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2>对照配置</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                <th class="t" scope="col">基线</th>
+                <th class="t" scope="col">优化版</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="t" scope="row">配方</th>
+                <td class="t"><code>vllm-tp8-a100-baseline</code></td>
+                <td class="t"><code>vllm-tp8-a100-optimized</code></td>
+              </tr>
+              <tr>
+                <th class="t" scope="row">配方镜像</th>
+                <td class="t"><code>vllm/vllm-openai:v0.35.0</code></td>
+                <td class="t"><code>4pdosc/vllm-openai:v0.35.0-dsv41-sm80-opt</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          基线为 vLLM v0.35.0，已包含 <a href="https://github.com/vllm-project/vllm/pull/66497">PR #66497</a> 带来的 A100 解码路径。两侧都使用 8
+          卡张量并行、Engram CPU Offload，以及 5 个草稿 Token 的 DSpark 投机解码。
+        </p>
+        <h2>优化版改了什么</h2>
+        <ul>
+          <li><strong>MoE：</strong>小 batch 下，路由、专家计算和归约使用融合 kernel，减少 kernel 启动次数。</li>
+          <li>
+            <strong>通信：</strong>all-reduce 与相邻计算重叠执行，融合路径的容量扩大到 192 行，正好容纳 32 并发的完整验证批次（32 × 6），32
+            并发的提升由此而来。
+          </li>
+          <li><strong>稀疏注意力：</strong>解码时跨层复用物理索引，并展开最常见的 merge 形状。</li>
+          <li><strong>DSpark 采样：</strong>Markov 投影切分到 8 张卡上计算，草稿模型在小 batch 下使用 FP8 输出头。</li>
+        </ul>
+        <h2>测试方法</h2>
+        <ul>
+          <li>固定随机负载，<code>temperature=0.6</code>，<code>seed=42</code>，关闭 EOS 提前停止。</li>
+          <li>
+            投机接受长度固定为合成值 3.51（两侧实测均为 3.5103），因此对照只反映引擎速度的差异。真实流量的接受长度随内容变化，吞吐也会随之变化。
+          </li>
+          <li>本测试只衡量速度，不评估输出精度。</li>
+        </ul>
+      </div>
+    </main>
+    <script type="application/json" id="autotune-report-data">
+      {
+        "schema": "hand-written report; the structure is the catalog's, so that validate:images can read the images and the website can pick the language",
+        "initial": "en",
+        "reports": [
+          {
+            "lang": "en",
+            "title": "DeepSeek-V4.1-Flash-1214 on 8 × A100: baseline against optimized",
+            "markdown": "# DeepSeek-V4.1-Flash-1214 on 8 × A100: baseline against optimized\n\nAt one concurrent request the optimized recipe generates 393.7 tok/s against 336.5, a gain of 16.98% (2k + 512). At 32 concurrent requests it reaches 2,337.6 tok/s against 2,191.6, a gain of 6.66%. All ten load points improve. The gain is largest at 1 and 2 concurrent requests, narrows to 1.53–2.13% at 16, and widens again at 32.\n\n| Load | Concurrency | Output throughput (tok/s) | Change |\n| --- | --- | --- | --- |\n| 2k + 512 | 1 | 336.5 → 393.7 | +16.98% |\n| 2k + 512 | 2 | 590.5 → 664.7 | +12.56% |\n| 2k + 512 | 4 | 862.0 → 921.9 | +6.95% |\n| 2k + 512 | 8 | 1,328.9 → 1,381.6 | +3.97% |\n| 2k + 512 | 16 | 1,864.9 → 1,904.6 | +2.13% |\n| 2k + 512 | 32 | 2,191.6 → 2,337.6 | +6.66% |\n| 8k + 512 | 1 | 295.3 → 335.8 | +13.71% |\n| 8k + 512 | 4 | 754.8 → 790.8 | +4.77% |\n| 8k + 512 | 8 | 1,070.4 → 1,100.5 | +2.81% |\n| 8k + 512 | 16 | 1,387.9 → 1,409.1 | +1.53% |\n",
+            "comparison": {
+              "baseline": {
+                "variant": "vllm-tp8-a100-baseline@1.0.0",
+                "launch": {
+                  "config": {
+                    "image": "vllm/vllm-openai:v0.35.0"
+                  }
+                },
+                "results": [
+                  {
+                    "workload": "2k + 512, concurrency 1",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 1,
+                    "outputTokensPerSecond": 336.5,
+                    "tpotP50Ms": 2.7,
+                    "itlP50Ms": 9.45
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 2",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 2,
+                    "outputTokensPerSecond": 590.5,
+                    "tpotP50Ms": 3.15,
+                    "itlP50Ms": 10.82
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 4",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 4,
+                    "outputTokensPerSecond": 862.0,
+                    "tpotP50Ms": 4.23,
+                    "itlP50Ms": 13.77
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 8",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 8,
+                    "outputTokensPerSecond": 1328.9,
+                    "tpotP50Ms": 5.35,
+                    "itlP50Ms": 17.97
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 16",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 16,
+                    "outputTokensPerSecond": 1864.9,
+                    "tpotP50Ms": 7.42,
+                    "itlP50Ms": 25.41
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 32",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 32,
+                    "outputTokensPerSecond": 2191.6,
+                    "tpotP50Ms": 12.35,
+                    "itlP50Ms": 39.46
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 1",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 1,
+                    "outputTokensPerSecond": 295.3,
+                    "tpotP50Ms": 2.73,
+                    "itlP50Ms": 9.57
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 4",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 4,
+                    "outputTokensPerSecond": 754.8,
+                    "tpotP50Ms": 4.12,
+                    "itlP50Ms": 13.92
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 8",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 8,
+                    "outputTokensPerSecond": 1070.4,
+                    "tpotP50Ms": 5.3,
+                    "itlP50Ms": 17.95
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 16",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 16,
+                    "outputTokensPerSecond": 1387.9,
+                    "tpotP50Ms": 8.45,
+                    "itlP50Ms": 25.08
+                  }
+                ]
+              },
+              "attempts": [
+                {
+                  "variant": "vllm-tp8-a100-optimized@1.0.0",
+                  "launch": {
+                    "config": {
+                      "image": "4pdosc/vllm-openai:v0.35.0-dsv41-sm80-opt"
+                    }
+                  },
+                  "results": [
+                    {
+                      "workload": "2k + 512, concurrency 1",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 1,
+                      "outputTokensPerSecond": 393.7,
+                      "tpotP50Ms": 2.29,
+                      "itlP50Ms": 7.91,
+                      "throughputUpliftPercent": 16.98,
+                      "tpotChangePercent": -15.33
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 2",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 2,
+                      "outputTokensPerSecond": 664.7,
+                      "tpotP50Ms": 2.79,
+                      "itlP50Ms": 9.48,
+                      "throughputUpliftPercent": 12.56,
+                      "tpotChangePercent": -11.52
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 4",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 4,
+                      "outputTokensPerSecond": 921.9,
+                      "tpotP50Ms": 3.88,
+                      "itlP50Ms": 12.86,
+                      "throughputUpliftPercent": 6.95,
+                      "tpotChangePercent": -8.25
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 8",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 8,
+                      "outputTokensPerSecond": 1381.6,
+                      "tpotP50Ms": 5.06,
+                      "itlP50Ms": 17.22,
+                      "throughputUpliftPercent": 3.97,
+                      "tpotChangePercent": -5.59
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 16",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 16,
+                      "outputTokensPerSecond": 1904.6,
+                      "tpotP50Ms": 7.26,
+                      "itlP50Ms": 24.54,
+                      "throughputUpliftPercent": 2.13,
+                      "tpotChangePercent": -2.24
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 32",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 32,
+                      "outputTokensPerSecond": 2337.6,
+                      "tpotP50Ms": 11.34,
+                      "itlP50Ms": 36.35,
+                      "throughputUpliftPercent": 6.66,
+                      "tpotChangePercent": -8.17
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 1",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 1,
+                      "outputTokensPerSecond": 335.8,
+                      "tpotP50Ms": 2.27,
+                      "itlP50Ms": 7.95,
+                      "throughputUpliftPercent": 13.71,
+                      "tpotChangePercent": -16.85
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 4",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 4,
+                      "outputTokensPerSecond": 790.8,
+                      "tpotP50Ms": 3.85,
+                      "itlP50Ms": 13.03,
+                      "throughputUpliftPercent": 4.77,
+                      "tpotChangePercent": -6.39
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 8",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 8,
+                      "outputTokensPerSecond": 1100.5,
+                      "tpotP50Ms": 5.07,
+                      "itlP50Ms": 17.11,
+                      "throughputUpliftPercent": 2.81,
+                      "tpotChangePercent": -4.39
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 16",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 16,
+                      "outputTokensPerSecond": 1409.1,
+                      "tpotP50Ms": 8.01,
+                      "itlP50Ms": 24.28,
+                      "throughputUpliftPercent": 1.53,
+                      "tpotChangePercent": -5.16
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "lang": "zh",
+            "title": "DeepSeek-V4.1-Flash-1214 在 8 × A100 上的基线与调优对照",
+            "markdown": "# DeepSeek-V4.1-Flash-1214 在 8 × A100 上的基线与调优对照\n\n单并发时，优化版的输出吞吐为 393.7 tok/s，基线为 336.5，提升 16.98%（2k + 512）。32 并发时达到 2,337.6 tok/s，基线为 2,191.6，提升 6.66%。 10 组测试全部有提升。1 和 2 并发时提升最大，16 并发时收窄到 1.53%～2.13%，32 并发时再次扩大。\n\n| 负载 | 并发 | 输出吞吐（tok/s） | 变化 |\n| --- | --- | --- | --- |\n| 2k + 512 | 1 | 336.5 → 393.7 | +16.98% |\n| 2k + 512 | 2 | 590.5 → 664.7 | +12.56% |\n| 2k + 512 | 4 | 862.0 → 921.9 | +6.95% |\n| 2k + 512 | 8 | 1,328.9 → 1,381.6 | +3.97% |\n| 2k + 512 | 16 | 1,864.9 → 1,904.6 | +2.13% |\n| 2k + 512 | 32 | 2,191.6 → 2,337.6 | +6.66% |\n| 8k + 512 | 1 | 295.3 → 335.8 | +13.71% |\n| 8k + 512 | 4 | 754.8 → 790.8 | +4.77% |\n| 8k + 512 | 8 | 1,070.4 → 1,100.5 | +2.81% |\n| 8k + 512 | 16 | 1,387.9 → 1,409.1 | +1.53% |\n",
+            "comparison": {
+              "baseline": {
+                "variant": "vllm-tp8-a100-baseline@1.0.0",
+                "launch": {
+                  "config": {
+                    "image": "vllm/vllm-openai:v0.35.0"
+                  }
+                },
+                "results": [
+                  {
+                    "workload": "2k + 512, concurrency 1",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 1,
+                    "outputTokensPerSecond": 336.5,
+                    "tpotP50Ms": 2.7,
+                    "itlP50Ms": 9.45
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 2",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 2,
+                    "outputTokensPerSecond": 590.5,
+                    "tpotP50Ms": 3.15,
+                    "itlP50Ms": 10.82
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 4",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 4,
+                    "outputTokensPerSecond": 862.0,
+                    "tpotP50Ms": 4.23,
+                    "itlP50Ms": 13.77
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 8",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 8,
+                    "outputTokensPerSecond": 1328.9,
+                    "tpotP50Ms": 5.35,
+                    "itlP50Ms": 17.97
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 16",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 16,
+                    "outputTokensPerSecond": 1864.9,
+                    "tpotP50Ms": 7.42,
+                    "itlP50Ms": 25.41
+                  },
+                  {
+                    "workload": "2k + 512, concurrency 32",
+                    "inputTokens": 2048,
+                    "outputTokens": 512,
+                    "concurrency": 32,
+                    "outputTokensPerSecond": 2191.6,
+                    "tpotP50Ms": 12.35,
+                    "itlP50Ms": 39.46
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 1",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 1,
+                    "outputTokensPerSecond": 295.3,
+                    "tpotP50Ms": 2.73,
+                    "itlP50Ms": 9.57
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 4",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 4,
+                    "outputTokensPerSecond": 754.8,
+                    "tpotP50Ms": 4.12,
+                    "itlP50Ms": 13.92
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 8",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 8,
+                    "outputTokensPerSecond": 1070.4,
+                    "tpotP50Ms": 5.3,
+                    "itlP50Ms": 17.95
+                  },
+                  {
+                    "workload": "8k + 512, concurrency 16",
+                    "inputTokens": 8192,
+                    "outputTokens": 512,
+                    "concurrency": 16,
+                    "outputTokensPerSecond": 1387.9,
+                    "tpotP50Ms": 8.45,
+                    "itlP50Ms": 25.08
+                  }
+                ]
+              },
+              "attempts": [
+                {
+                  "variant": "vllm-tp8-a100-optimized@1.0.0",
+                  "launch": {
+                    "config": {
+                      "image": "4pdosc/vllm-openai:v0.35.0-dsv41-sm80-opt"
+                    }
+                  },
+                  "results": [
+                    {
+                      "workload": "2k + 512, concurrency 1",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 1,
+                      "outputTokensPerSecond": 393.7,
+                      "tpotP50Ms": 2.29,
+                      "itlP50Ms": 7.91,
+                      "throughputUpliftPercent": 16.98,
+                      "tpotChangePercent": -15.33
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 2",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 2,
+                      "outputTokensPerSecond": 664.7,
+                      "tpotP50Ms": 2.79,
+                      "itlP50Ms": 9.48,
+                      "throughputUpliftPercent": 12.56,
+                      "tpotChangePercent": -11.52
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 4",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 4,
+                      "outputTokensPerSecond": 921.9,
+                      "tpotP50Ms": 3.88,
+                      "itlP50Ms": 12.86,
+                      "throughputUpliftPercent": 6.95,
+                      "tpotChangePercent": -8.25
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 8",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 8,
+                      "outputTokensPerSecond": 1381.6,
+                      "tpotP50Ms": 5.06,
+                      "itlP50Ms": 17.22,
+                      "throughputUpliftPercent": 3.97,
+                      "tpotChangePercent": -5.59
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 16",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 16,
+                      "outputTokensPerSecond": 1904.6,
+                      "tpotP50Ms": 7.26,
+                      "itlP50Ms": 24.54,
+                      "throughputUpliftPercent": 2.13,
+                      "tpotChangePercent": -2.24
+                    },
+                    {
+                      "workload": "2k + 512, concurrency 32",
+                      "inputTokens": 2048,
+                      "outputTokens": 512,
+                      "concurrency": 32,
+                      "outputTokensPerSecond": 2337.6,
+                      "tpotP50Ms": 11.34,
+                      "itlP50Ms": 36.35,
+                      "throughputUpliftPercent": 6.66,
+                      "tpotChangePercent": -8.17
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 1",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 1,
+                      "outputTokensPerSecond": 335.8,
+                      "tpotP50Ms": 2.27,
+                      "itlP50Ms": 7.95,
+                      "throughputUpliftPercent": 13.71,
+                      "tpotChangePercent": -16.85
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 4",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 4,
+                      "outputTokensPerSecond": 790.8,
+                      "tpotP50Ms": 3.85,
+                      "itlP50Ms": 13.03,
+                      "throughputUpliftPercent": 4.77,
+                      "tpotChangePercent": -6.39
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 8",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 8,
+                      "outputTokensPerSecond": 1100.5,
+                      "tpotP50Ms": 5.07,
+                      "itlP50Ms": 17.11,
+                      "throughputUpliftPercent": 2.81,
+                      "tpotChangePercent": -4.39
+                    },
+                    {
+                      "workload": "8k + 512, concurrency 16",
+                      "inputTokens": 8192,
+                      "outputTokens": 512,
+                      "concurrency": 16,
+                      "outputTokensPerSecond": 1409.1,
+                      "tpotP50Ms": 8.01,
+                      "itlP50Ms": 24.28,
+                      "throughputUpliftPercent": 1.53,
+                      "tpotChangePercent": -5.16
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    </script>
+  </body>
+</html>

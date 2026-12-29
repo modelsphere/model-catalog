@@ -17,7 +17,24 @@ tuning:
     metric: output_tpm
     uplift: 17.0
     workloads:
-      - name: in2048 / out512 / C1
+      - name: 2k + 512, concurrency 1
         uplift: 17.0
-      - name: in2048 / out512 / C32
+      - name: 2k + 512, concurrency 2
+        uplift: 12.6
+      - name: 2k + 512, concurrency 4
+        uplift: 7.0
+      - name: 2k + 512, concurrency 8
+        uplift: 4.0
+      - name: 2k + 512, concurrency 16
+        uplift: 2.1
+      - name: 2k + 512, concurrency 32
         uplift: 6.7
+      - name: 8k + 512, concurrency 1
+        uplift: 13.7
+      - name: 8k + 512, concurrency 4
+        uplift: 4.8
+      - name: 8k + 512, concurrency 8
+        uplift: 2.8
+      - name: 8k + 512, concurrency 16
+        uplift: 1.5
+    report: deepseek-v4.1-flash-1214-a100-report.html
