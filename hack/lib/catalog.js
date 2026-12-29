@@ -36,6 +36,46 @@ function kindOf(doc) {
   return null;
 }
 
+// The name a serving file's engine serves under: servedName when set, else
+// the name it defaults to -- a v1 version file's `name`, a v2 variant's
+// `model`.
+function servedNameOf(doc) {
+  return doc?.servedName ?? doc?.name ?? doc?.model;
+}
+
+// Problems with newly added files' servedNames: `established` is the names
+// a model and kind already publish, `added` the new files as {rel,
+// servedName}. An already-diverging model may continue either name.
+function servedNameProblems(established, added) {
+  const published = [...new Set(established)];
+  const problems = [];
+  if (published.length === 0) {
+    const first = added[0];
+    for (const file of added.slice(1)) {
+      if (file.servedName !== first.servedName) {
+        problems.push({
+          rel: file.rel,
+          line:
+            `servedName: ${JSON.stringify(file.servedName)} differs from ${JSON.stringify(first.servedName)} in ${first.rel}; ` +
+            `every file serving a model serves under one servedName, preferably the upstream Hugging Face canonical name`,
+        });
+      }
+    }
+    return problems;
+  }
+  for (const file of added) {
+    if (!published.includes(file.servedName)) {
+      problems.push({
+        rel: file.rel,
+        line:
+          `servedName: ${JSON.stringify(file.servedName)} is not one this model already publishes ` +
+          `(${published.map((n) => JSON.stringify(n)).join(", ")}); every file serving a model serves under one servedName`,
+      });
+    }
+  }
+  return problems;
+}
+
 // A model's YAML files but metadata.yaml, each with its kind.
 function modelFiles(name, dir = modelsDir) {
   return fs
@@ -450,6 +490,8 @@ module.exports = {
   readYaml,
   modelNames,
   kindOf,
+  servedNameOf,
+  servedNameProblems,
   modelFiles,
   versionFiles,
   variantFiles,
