@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
-const { buildIndex, compareVersions, digest, latestOf } = require("./catalog");
+const { buildIndex, compareVersions, digest, latestOf, servedNameOf, servedNameProblems } = require("./catalog");
 const { fixture, variant, catalogFiles } = require("./fixture");
 
 const sorted = (vs) => [...vs].sort(compareVersions);
@@ -16,6 +16,50 @@ test("versions sort by semver precedence", () => {
     sorted(["1.0.0", "1.0.0-rc.1", "1.0.0-beta.11", "1.0.0-beta.2", "1.0.0-beta", "1.0.0-alpha.beta", "1.0.0-alpha.1", "1.0.0-alpha"]),
     ["1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2", "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0"],
   );
+});
+
+test("servedName defaults to the file's own model name", () => {
+  assert.equal(servedNameOf({ name: "glm5.3" }), "glm5.3");
+  assert.equal(servedNameOf({ model: "glm5.3" }), "glm5.3");
+  assert.equal(servedNameOf({ name: "glm5.3", servedName: "glm-5.3" }), "glm-5.3");
+  assert.equal(servedNameOf({ model: "glm5.3", servedName: "glm-5.3" }), "glm-5.3");
+});
+
+test("a new file must continue a servedName its model already publishes", () => {
+  const established = ["glm-5.3"];
+  assert.deepEqual(servedNameProblems(established, [{ rel: "models/glm5.3/new.yaml", servedName: "glm-5.3" }]), []);
+  const problems = servedNameProblems(established, [{ rel: "models/glm5.3/new.yaml", servedName: "glm-5.4" }]);
+  assert.equal(problems.length, 1);
+  assert.equal(problems[0].rel, "models/glm5.3/new.yaml");
+  assert.match(problems[0].line, /servedName: "glm-5\.4" is not one this model already publishes \("glm-5\.3"\)/);
+});
+
+test("a grandfathered divergence may be continued, not extended", () => {
+  const established = ["DeepSeek-V4-Flash", "deepseek-v4-flash"];
+  assert.deepEqual(servedNameProblems(established, [{ rel: "models/dsv/new.yaml", servedName: "deepseek-v4-flash" }]), []);
+  assert.equal(servedNameProblems(established, [{ rel: "models/dsv/new.yaml", servedName: "dsv" }]).length, 1);
+});
+
+test("a new model's own files must agree on servedName", () => {
+  assert.deepEqual(
+    servedNameProblems(
+      [],
+      [
+        { rel: "models/new/a.yaml", servedName: "new" },
+        { rel: "models/new/b.yaml", servedName: "new" },
+      ],
+    ),
+    [],
+  );
+  const problems = servedNameProblems(
+    [],
+    [
+      { rel: "models/new/a.yaml", servedName: "new" },
+      { rel: "models/new/b.yaml", servedName: "other" },
+    ],
+  );
+  assert.equal(problems.length, 1);
+  assert.equal(problems[0].rel, "models/new/b.yaml");
 });
 
 test("latest is never a prerelease while a release exists", () => {

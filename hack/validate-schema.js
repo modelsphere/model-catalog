@@ -16,6 +16,8 @@ const {
   modelsDir,
   modelNames,
   kindOf,
+  servedNameOf,
+  servedNameProblems,
   modelFiles,
   versionFiles,
   variantFiles,
@@ -560,6 +562,33 @@ function baseChecks(mergeBase) {
     fail(rel, [
       `values.commandOverride ${was == null ? "added" : "changed"}: it replaces the command line the chart builds, and swiss's extraArgs cannot reach it; put the engine's flags in extraArgs instead`,
     ]);
+  }
+
+  // A newly added serving file must continue its model's published
+  // servedName (per kind: v1 and v2 spell it differently, and v1 is
+  // read-only). See servedNameProblems.
+  const addedServing = new Map();
+  for (const [rel, s] of status) {
+    if (s !== "A" || !/^models\/[^/]+\/[^/]+\.yaml$/.test(rel) || rel.endsWith("/metadata.yaml")) continue;
+    const now = doc(path.join(root, rel));
+    const kind = kindOf(now);
+    if (kind !== "version" && kind !== "variant") continue;
+    const served = servedNameOf(now);
+    if (typeof served !== "string") continue; // the schema check reports the file
+    const key = `${rel.split("/")[1]}\0${kind}`;
+    if (!addedServing.has(key)) addedServing.set(key, []);
+    addedServing.get(key).push({ rel, servedName: served });
+  }
+  for (const [key, added] of addedServing) {
+    const [name, kind] = key.split("\0");
+    const established = [];
+    for (const rel of git(["ls-tree", "-r", "--name-only", mergeBase, "--", `models/${name}`])
+      .split("\n")
+      .filter(Boolean)) {
+      const was = parseAt(rel);
+      if (kindOf(was) === kind && typeof servedNameOf(was) === "string") established.push(servedNameOf(was));
+    }
+    for (const { rel, line } of servedNameProblems(established, added)) fail(rel, [line]);
   }
 
   // Diff-only values policy for LLM engine recipes (sglang/vllm): measured
